@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block title %}Таблица работ{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-tools"></i> Таблица работ</h1>
+    <div>
+        <a href="/add_job" class="btn btn-success">
+            <i class="bi bi-plus-circle"></i> Добавить работу
+        </a>
+        <div class="btn-group ms-2">
+            <a href="/jobs/status/active" class="btn btn-warning">Активные</a>
+            <a href="/jobs/status/completed" class="btn btn-success">Завершенные</a>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover" id="jobsTable">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Описание работы</th>
+                        <th>Тимлид</th>
+                        <th>Часы</th>
+                        <th>Команда</th>
+                        <th>Статус</th>
+                        <th>Дата начала</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for job in jobs %}
+                    <tr class="{% if not job.is_finished %}table-warning{% endif %}">
+                        <td><span class="badge bg-secondary">{{ job.id }}</span></td>
+                        <td>
+                            <strong>{{ job.job }}</strong>
+                            {% if job.work_size < 10 %}
+                                <span class="badge bg-info">малая</span>
+                            {% elif job.work_size < 20 %}
+                                <span class="badge bg-primary">средняя</span>
+                            {% else %}
+                                <span class="badge bg-warning">крупная</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if users.get(job.team_leader) %}
+                                {{ users[job.team_leader].surname }} {{ users[job.team_leader].name }}
+                                <small class="text-muted d-block">ID: {{ job.team_leader }}</small>
+                            {% else %}
+                                <span class="text-danger">ID: {{ job.team_leader }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge {% if job.work_size < 20 %}bg-success{% else %}bg-warning{% endif %}">
+                                {{ job.work_size }} ч
+                            </span>
+                        </td>
+                        <td>
+                            {% if job.collaborators_list %}
+                                {% for user in job.collaborators_list %}
+                                    <span class="badge bg-light text-dark border me-1" 
+                                          data-bs-toggle="tooltip" 
+                                          title="{{ user.position }}">
+                                        {{ user.id }}
+                                    </span>
+                                {% endfor %}
+                            {% else %}
+                                <span class="text-muted">нет команды</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if job.is_finished %}
+                                <span class="badge bg-success">
+                                    <i class="bi bi-check-circle"></i> Завершена
+                                </span>
+                            {% else %}
+                                <span class="badge bg-warning">
+                                    <i class="bi bi-clock"></i> В процессе
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <small>{{ job.start_date.strftime('%d.%m.%Y') }}</small>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-info" 
+                                    data-bs-toggle="tooltip" 
+                                    title="Детали"
+                                    onclick="viewJob({{ job.id }})">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Статистика работ -->
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body text-center">
+                <h3 class="mb-0">{{ jobs|length }}</h3>
+                <p class="mb-0">Всего работ</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body text-center">
+                <h3 class="mb-0" id="activeJobs">0</h3>
+                <p class="mb-0">Активных</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body text-center">
+                <h3 class="mb-0" id="completedJobs">0</h3>
+                <p class="mb-0">Завершенных</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info">
+            <div class="card-body text-center">
+                <h3 class="mb-0" id="smallJobs">0</h3>
+                <p class="mb-0">Менее 20ч</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Информация -->
+<div class="card mt-3">
+    <div class="card-header bg-light">
+        <h5 class="mb-0"><i class="bi bi-info-circle"></i> Легенда</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <p><span class="badge bg-warning">В процессе</span> - работа выполняется</p>
+                <p><span class="badge bg-success">Завершена</span> - работа завершена</p>
+                <p><span class="badge bg-info">малая</span> - менее 10 часов</p>
+            </div>
+            <div class="col-md-6">
+                <p><span class="badge bg-primary">средняя</span> - 10-20 часов</p>
+                <p><span class="badge bg-warning">крупная</span> - более 20 часов</p>
+                <p><span class="badge bg-light text-dark border">1</span> - ID участника команды</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function viewJob(jobId) {
+        // В будущем можно сделать детальную страницу работы
+        alert('Просмотр работы ID: ' + jobId + '\nЭта функция находится в разработке.');
+    }
+
+    // Подсчет статистики при загрузке
+    document.addEventListener('DOMContentLoaded', function() {
+        let active = 0;
+        let completed = 0;
+        let small = 0;
+
+        document.querySelectorAll('#jobsTable tbody tr').forEach(row => {
+            const statusBadge = row.querySelector('td:nth-child(6) .badge');
+            const hoursBadge = row.querySelector('td:nth-child(4) .badge');
+            
+            if (statusBadge && statusBadge.classList.contains('bg-warning')) {
+                active++;
+            } else if (statusBadge && statusBadge.classList.contains('bg-success')) {
+                completed++;
+            }
+            
+            if (hoursBadge && hoursBadge.classList.contains('bg-success')) {
+                small++;
+            }
+        });
+
+        document.getElementById('activeJobs').textContent = active;
+        document.getElementById('completedJobs').textContent = completed;
+        document.getElementById('smallJobs').textContent = small;
+    });
+</script>
+{% endblock %}

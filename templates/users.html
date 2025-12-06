@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block title %}Все колонисты{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-people"></i> Все колонисты</h1>
+    <div>
+        <a href="/register" class="btn btn-primary">
+            <i class="bi bi-person-plus"></i> Добавить колониста
+        </a>
+        <a href="/search/users" class="btn btn-outline-primary">
+            <i class="bi bi-search"></i> Поиск
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover" id="usersTable">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Фамилия</th>
+                        <th>Имя</th>
+                        <th>Возраст</th>
+                        <th>Должность</th>
+                        <th>Профессия</th>
+                        <th>Модуль</th>
+                        <th>Email</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td><span class="badge bg-secondary">{{ user.id }}</span></td>
+                        <td><strong>{{ user.surname }}</strong></td>
+                        <td>{{ user.name }}</td>
+                        <td>
+                            {{ user.age }}
+                            {% if user.age < 18 %}
+                                <span class="badge bg-warning">мол.</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if 'chief' in user.position.lower() %}
+                                <span class="badge bg-danger">{{ user.position }}</span>
+                            {% elif 'middle' in user.position.lower() %}
+                                <span class="badge bg-warning">{{ user.position }}</span>
+                            {% else %}
+                                {{ user.position }}
+                            {% endif %}
+                        </td>
+                        <td>{{ user.speciality }}</td>
+                        <td>
+                            <span class="badge bg-info">{{ user.address }}</span>
+                        </td>
+                        <td><small>{{ user.email }}</small></td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-info" 
+                                    data-bs-toggle="tooltip" 
+                                    title="Просмотреть детали"
+                                    onclick="viewUser({{ user.id }})">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Фильтры -->
+<div class="card mt-3">
+    <div class="card-header bg-light">
+        <h5 class="mb-0"><i class="bi bi-funnel"></i> Быстрые фильтры</h5>
+    </div>
+    <div class="card-body">
+        <div class="btn-group" role="group">
+            <button type="button" class="btn btn-outline-primary" onclick="filterTable('module_1')">
+                Модуль 1
+            </button>
+            <button type="button" class="btn btn-outline-primary" onclick="filterTable('module_2')">
+                Модуль 2
+            </button>
+            <button type="button" class="btn btn-outline-primary" onclick="filterTable('module_3')">
+                Модуль 3
+            </button>
+            <button type="button" class="btn btn-outline-warning" onclick="filterTable('chief')">
+                Руководители
+            </button>
+            <button type="button" class="btn btn-outline-info" onclick="filterTable('engineer')">
+                Инженеры
+            </button>
+            <button type="button" class="btn btn-outline-danger" onclick="clearFilter()">
+                Сбросить
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Статистика -->
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card text-white bg-primary">
+            <div class="card-body text-center">
+                <h3 class="mb-0">{{ users|length }}</h3>
+                <p class="mb-0">Всего колонистов</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-info">
+            <div class="card-body text-center">
+                <h3 class="mb-0" id="module1Count">0</h3>
+                <p class="mb-0">В модуле 1</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-success">
+            <div class="card-body text-center">
+                <h3 class="mb-0" id="engineerCount">0</h3>
+                <p class="mb-0">Инженеров</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function viewUser(userId) {
+        // В будущем можно сделать детальную страницу пользователя
+        alert('Просмотр пользователя ID: ' + userId + '\nЭта функция находится в разработке.');
+    }
+
+    function filterTable(filterType) {
+        const rows = document.querySelectorAll('#usersTable tbody tr');
+        let visibleCount = 0;
+        let module1Count = 0;
+        let engineerCount = 0;
+
+        rows.forEach(row => {
+            let show = true;
+            const position = row.cells[4].textContent.toLowerCase();
+            const speciality = row.cells[5].textContent.toLowerCase();
+            const address = row.cells[6].textContent.toLowerCase();
+
+            // Подсчет статистики
+            if (address.includes('module_1')) module1Count++;
+            if (speciality.includes('engineer') || position.includes('engineer')) engineerCount++;
+
+            // Применение фильтра
+            switch(filterType) {
+                case 'module_1':
+                    show = address.includes('module_1');
+                    break;
+                case 'module_2':
+                    show = address.includes('module_2');
+                    break;
+                case 'module_3':
+                    show = address.includes('module_3');
+                    break;
+                case 'chief':
+                    show = position.includes('chief');
+                    break;
+                case 'engineer':
+                    show = speciality.includes('engineer') || position.includes('engineer');
+                    break;
+            }
+
+            row.style.display = show ? '' : 'none';
+            if (show) visibleCount++;
+        });
+
+        document.getElementById('module1Count').textContent = module1Count;
+        document.getElementById('engineerCount').textContent = engineerCount;
+        
+        // Показать количество отфильтрованных записей
+        if (filterType !== 'all') {
+            alert(`Найдено: ${visibleCount} записей`);
+        }
+    }
+
+    function clearFilter() {
+        const rows = document.querySelectorAll('#usersTable tbody tr');
+        rows.forEach(row => {
+            row.style.display = '';
+        });
+    }
+
+    // Инициализация при загрузке
+    document.addEventListener('DOMContentLoaded', function() {
+        filterTable('all'); // Подсчет статистики
+    });
+</script>
+{% endblock %}

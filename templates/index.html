@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Главная - Марсианская экспедиция{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Левая колонка - статистика -->
+    <div class="col-md-4">
+        <div class="sidebar">
+            <h4 class="mb-4"><i class="bi bi-speedometer2"></i> Статистика</h4>
+            
+            <div class="row g-3">
+                <div class="col-6">
+                    <div class="stat-card bg-primary text-white p-3 text-center">
+                        <h2 class="mb-0">{{ users_count }}</h2>
+                        <small>Колонистов</small>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="stat-card bg-success text-white p-3 text-center">
+                        <h2 class="mb-0">{{ jobs_count }}</h2>
+                        <small>Работ</small>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="stat-card bg-warning text-white p-3 text-center">
+                        <h2 class="mb-0">{{ active_jobs }}</h2>
+                        <small>Активных</small>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="stat-card bg-info text-white p-3 text-center">
+                        <h2 class="mb-0">{{ depts_count }}</h2>
+                        <small>Департаментов</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <h5><i class="bi bi-info-circle"></i> О системе</h5>
+                <p class="small">Система учета работ и управления колонистами на Марсе. Автоматизируйте бюрократию и сосредоточьтесь на освоении красной планеты.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Правая колонка - основное содержание -->
+    <div class="col-md-8">
+        <div class="main-content">
+            <h1 class="mb-4">Добро пожаловать на Марс! 🚀</h1>
+            <p class="lead">Используйте систему для эффективного управления экспедицией.</p>
+
+            <div class="row mt-4">
+                <div class="col-md-6 mb-3">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title"><i class="bi bi-people text-primary"></i> Управление колонистами</h5>
+                            <p class="card-text">Регистрация новых колонистов, просмотр списка, поиск и управление данными.</p>
+                            <div class="d-grid gap-2">
+                                <a href="/users" class="btn btn-outline-primary">Все колонисты</a>
+                                <a href="/register" class="btn btn-primary">Регистрация нового</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title"><i class="bi bi-tools text-success"></i> Учет работ</h5>
+                            <p class="card-text">Создание, отслеживание и управление работами экспедиции. Назначение команд и контроль выполнения.</p>
+                            <div class="d-grid gap-2">
+                                <a href="/jobs" class="btn btn-outline-success">Все работы</a>
+                                <a href="/add_job" class="btn btn-success">Добавить работу</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title"><i class="bi bi-building text-info"></i> Департаменты</h5>
+                            <p class="card-text">Организация колонистов по департаментам. Структурирование команды по направлениям деятельности.</p>
+                            <div class="d-grid gap-2">
+                                <a href="/departments" class="btn btn-outline-info">Все департаменты</a>
+                                <a href="/add_department" class="btn btn-info">Добавить департамент</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title"><i class="bi bi-bar-chart text-warning"></i> Аналитика</h5>
+                            <p class="card-text">Статистика и аналитика работы экспедиции. Отслеживание прогресса и эффективности.</p>
+                            <div class="d-grid gap-2">
+                                <a href="/stats" class="btn btn-warning">Просмотр статистики</a>
+                                <a href="/search/users" class="btn btn-outline-warning">Поиск колонистов</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Быстрый доступ -->
+            <div class="mt-4">
+                <h4><i class="bi bi-lightning"></i> Быстрый доступ</h4>
+                <div class="list-group">
+                    <a href="/jobs/status/active" class="list-group-item list-group-item-action">
+                        <i class="bi bi-play-circle"></i> Активные работы ({{ active_jobs }})
+                    </a>
+                    <a href="/search/users" class="list-group-item list-group-item-action">
+                        <i class="bi bi-search"></i> Поиск колонистов
+                    </a>
+                    <a href="/stats" class="list-group-item list-group-item-action">
+                        <i class="bi bi-graph-up"></i> Статистика экспедиции
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

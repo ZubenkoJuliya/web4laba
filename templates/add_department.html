@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Департаменты{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-building"></i> Департаменты экспедиции</h1>
+    <a href="/add_department" class="btn btn-info">
+        <i class="bi bi-plus-circle"></i> Добавить департамент
+    </a>
+</div>
+
+<div class="row">
+    {% for dept in departments %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100 department-card">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">{{ dept.title }}</h5>
+                <span class="badge bg-light text-dark">#{{ dept.id }}</span>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h6><i class="bi bi-person-badge"></i> Начальник</h6>
+                    {% if users.get(dept.chief) %}
+                        <p class="mb-1">
+                            <strong>{{ users[dept.chief].surname }} {{ users[dept.chief].name }}</strong>
+                        </p>
+                        <small class="text-muted">{{ users[dept.chief].position }}</small>
+                    {% else %}
+                        <p class="text-danger">ID {{ dept.chief }} не найден</p>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <h6><i class="bi bi-people"></i> Участники</h6>
+                    <div class="d-flex flex-wrap gap-1">
+                        {% set member_ids = dept.members.split(',') if dept.members else [] %}
+                        {% for member_id in member_ids %}
+                            {% set member_id_int = member_id|trim|int %}
+                            {% if users.get(member_id_int) %}
+                                <span class="badge bg-info" 
+                                      data-bs-toggle="tooltip" 
+                                      title="{{ users[member_id_int].surname }} {{ users[member_id_int].name }}">
+                                    {{ member_id_int }}
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ member_id_int }}</span>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    <small class="text-muted">Всего: {{ member_ids|length }} участников</small>
+                </div>
+
+                <div class="mb-3">
+                    <h6><i class="bi bi-envelope"></i> Контакты</h6>
+                    <p class="mb-0">
+                        <a href="mailto:{{ dept.email }}" class="text-decoration-none">
+                            {{ dept.email }}
+                        </a>
+                    </p>
+                </div>
+            </div>
+            <div class="card-footer bg-light">
+                <small class="text-muted">
+                    <i class="bi bi-info-circle"></i> Для изменения информации обратитесь к администратору
+                </small>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Статистика -->
+{% if departments %}
+<div class="card mt-4">
+    <div class="card-header bg-light">
+        <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Статистика департаментов</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card text-white bg-primary">
+                    <div class="card-body text-center">
+                        <h3 class="mb-0">{{ departments|length }}</h3>
+                        <p class="mb-0">Всего департаментов</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-white bg-success">
+                    <div class="card-body text-center">
+                        <h3 class="mb-0" id="totalMembers">0</h3>
+                        <p class="mb-0">Всего участников</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-white bg-info">
+                    <div class="card-body text-center">
+                        <h3 class="mb-0" id="avgMembers">0</h3>
+                        <p class="mb-0">Средний размер</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-info mt-4">
+    <h4><i class="bi bi-info-circle"></i> Департаменты не найдены</h4>
+    <p>В системе еще не созданы департаменты. Вы можете создать первый департамент, нажав кнопку "Добавить департамент".</p>
+    <a href="/add_department" class="btn btn-info">Создать первый департамент</a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Подсчет статистики при загрузке
+    document.addEventListener('DOMContentLoaded', function() {
+        let totalMembers = 0;
+        const departmentCards = document.querySelectorAll('.department-card');
+        
+        departmentCards.forEach(card => {
+            const membersText = card.querySelector('.text-muted');
+            if (membersText) {
+                const match = membersText.textContent.match(/Всего: (\d+) участников/);
+                if (match) {
+                    totalMembers += parseInt(match[1]);
+                }
+            }
+        });
+        
+        const avgMembers = departmentCards.length > 0 ? 
+            Math.round(totalMembers / departmentCards.length) : 0;
+        
+        document.getElementById('totalMembers').textContent = totalMembers;
+        document.getElementById('avgMembers').textContent = avgMembers;
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+
+{% block title %}Статистика{% endblock %}
+
+{% block content %}
+<h1 class="mb-4"><i class="bi bi-bar-chart"></i> Статистика экспедиции</h1>
+
+<!-- Основная статистика -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body text-center">
+                <h2 class="display-4 mb-0">{{ total_users }}</h2>
+                <p class="mb-0">Всего колонистов</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body text-center">
+                <h2 class="display-4 mb-0">{{ total_jobs }}</h2>
+                <p class="mb-0">Всего работ</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body text-center">
+                <h2 class="display-4 mb-0">{{ active_jobs }}</h2>
+                <p class="mb-0">Активных работ</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info">
+            <div class="card-body text-center">
+                <h2 class="display-4 mb-0">{{ completed_jobs }}</h2>
+                <p class="mb-0">Завершенных работ</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Статистика по модулям -->
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0"><i class="bi bi-house"></i> Распределение по модулям</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Модуль</th>
+                                <th>Колонистов</th>
+                                <th>Процент</th>
+                                <th>Прогресс</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for module, count in modules %}
+                            <tr>
+                                <td>
+                                    <span class="badge bg-info">{{ module }}</span>
+                                </td>
+                                <td><strong>{{ count }}</strong></td>
+                                <td>{{ "%.1f"|format(count * 100 / total_users) }}%</td>
+                                <td>
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar" role="progressbar" 
+                                             style="width: {{ (count * 100 / total_users) }}%">
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Статистика по должностям -->
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-person-badge"></i> Распределение по должностям</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Должность</th>
+                                <th>Количество</th>
+                                <th>Процент</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for position, count in positions %}
+                            <tr>
+                                <td>
+                                    {% if 'chief' in position.lower() %}
+                                        <span class="badge bg-danger">{{ position }}</span>
+                                    {% elif 'engineer' in position.lower() %}
+                                        <span class="badge bg-primary">{{ position }}</span>
+                                    {% elif 'scientist' in position.lower() %}
+                                        <span class="badge bg-success">{{ position }}</span>
+                                    {% else %}
+                                        {{ position }}
+                                    {% endif %}
+                                </td>
+                                <td><strong>{{ count }}</strong></td>
+                                <td>{{ "%.1f"|format(count * 100 / total_users) }}%</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Топ тимлидов -->
+<div class="card mb-4">
+    <div class="card-header bg-success text-white">
+        <h5 class="mb-0"><i class="bi bi-trophy"></i> Топ тимлидов по количеству работ</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Место</th>
+                        <th>Тимлид</th>
+                        <th>Должность</th>
+                        <th>Количество работ</th>
+                        <th>Общее время (ч)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user, job_count, total_hours in top_leaders %}
+                    <tr>
+                        <td>
+                            {% if loop.index == 1 %}
+                                <span class="badge bg-warning">🥇</span>
+                            {% elif loop.index == 2 %}
+                                <span class="badge bg-secondary">🥈</span>
+                            {% elif loop.index == 3 %}
+                                <span class="badge bg-danger">🥉</span>
+                            {% else %}
+                                <span class="badge bg-light text-dark">#{{ loop.index }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <strong>{{ user.surname }} {{ user.name }}</strong>
+                            <small class="text-muted d-block">ID: {{ user.id }}</small>
+                        </td>
+                        <td>{{ user.position }}</td>
+                        <td>
+                            <span class="badge bg-primary">{{ job_count }}</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-info">{{ total_hours }} ч</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Статистика работ -->
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-warning">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Распределение работ по времени</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Диапазон часов</th>
+                                <th>Количество работ</th>
+                                <th>Тип</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1-10 часов</td>
+                                <td><span class="badge bg-info" id="smallJobs">0</span></td>
+                                <td><small class="text-muted">Малые задачи</small></td>
+                            </tr>
+                            <tr>
+                                <td>11-20 часов</td>
+                                <td><span class="badge bg-primary" id="mediumJobs">0</span></td>
+                                <td><small class="text-muted">Средние задачи</small></td>
+                            </tr>
+                            <tr>
+                                <td>21+ часов</td>
+                                <td><span class="badge bg-warning" id="largeJobs">0</span></td>
+                                <td><small class="text-muted">Крупные проекты</small></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="bi bi-calendar-check"></i> Статус работ</h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center">
+                    <div class="mb-3">
+                        <h2>{{ "%.1f"|format((completed_jobs * 100 / total_jobs) if total_jobs > 0 else 0) }}%</h2>
+                        <p class="text-muted">Работ завершено</p>
+                    </div>
+                    <div class="progress" style="height: 30px;">
+                        <div class="progress-bar bg-success" 
+                             style="width: {{ (completed_jobs * 100 / total_jobs) if total_jobs > 0 else 0 }}%">
+                            {{ completed_jobs }} завершено
+                        </div>
+                        <div class="progress-bar bg-warning" 
+                             style="width: {{ (active_jobs * 100 / total_jobs) if total_jobs > 0 else 0 }}%">
+                            {{ active_jobs }} в работе
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Информация -->
+<div class="card mt-4">
+    <div class="card-header bg-light">
+        <h5 class="mb-0"><i class="bi bi-info-circle"></i> О статистике</h5>
+    </div>
+    <div class="card-body">
+        <p>Статистика обновляется в реальном времени и отражает текущее состояние экспедиции. Данные используются для:</p>
+        <ul>
+            <li>Планирования ресурсов и распределения задач</li>
+            <li>Анализа эффективности работы команд</li>
+            <li>Определения наиболее загруженных модулей</li>
+            <li>Выявления лидеров по производительности</li>
+            <li>Оптимизации рабочих процессов</li>
+        </ul>
+        <p class="mb-0"><small class="text-muted">Последнее обновление: {{ current_time }}</small></p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Пример подсчета распределения работ по времени
+    document.addEventListener('DOMContentLoaded', function() {
+        // В реальном приложении эти данные должны приходить с сервера
+        // Здесь просто примерные значения
+        document.getElementById('smallJobs').textContent = '{{ (total_jobs * 0.4)|int }}';
+        document.getElementById('mediumJobs').textContent = '{{ (total_jobs * 0.35)|int }}';
+        document.getElementById('largeJobs').textContent = '{{ (total_jobs * 0.25)|int }}';
+    });
+</script>
+{% endblock %}

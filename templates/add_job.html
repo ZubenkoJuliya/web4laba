@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Добавить работу{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0"><i class="bi bi-plus-circle"></i> Добавить новую работу</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="addJobForm">
+                    <div class="mb-3">
+                        <label for="job" class="form-label">Описание работы *</label>
+                        <textarea class="form-control" id="job" name="job" rows="3" required
+                                  placeholder="Опишите задание, которое необходимо выполнить..."></textarea>
+                        <small class="text-muted">Будьте конкретны в описании работы</small>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="team_leader" class="form-label">Тимлид *</label>
+                                <select class="form-select" id="team_leader" name="team_leader" required>
+                                    <option value="">Выберите тимлида...</option>
+                                    {% for user in users %}
+                                    <option value="{{ user.id }}">
+                                        {{ user.surname }} {{ user.name }} ({{ user.position }})
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="work_size" class="form-label">Объем работы (часы) *</label>
+                                <input type="number" class="form-control" id="work_size" name="work_size" 
+                                       min="1" max="500" required>
+                                <small class="text-muted">Оценочное время выполнения в часах</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="collaborators" class="form-label">Участники команды</label>
+                        <input type="text" class="form-control" id="collaborators" name="collaborators"
+                               placeholder="Введите ID через запятую: 2, 3, 5">
+                        <small class="text-muted">ID пользователей, которые будут участвовать в работе</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="is_finished" name="is_finished">
+                            <label class="form-check-label" for="is_finished">
+                                Работа завершена
+                            </label>
+                        </div>
+                        <small class="text-muted">Если работа уже выполнена, отметьте этот пункт</small>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <small>
+                            <i class="bi bi-info-circle"></i> Поля, отмеченные *, обязательны для заполнения.
+                            После создания работы можно будет добавить участников позже.
+                        </small>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="/jobs" class="btn btn-secondary me-md-2">Отмена</a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i> Создать работу
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Справочная информация -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-question-circle"></i> Справочник пользователей</h5>
+            </div>
+            <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>ФИО</th>
+                            <th>Должность</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td><span class="badge bg-secondary">{{ user.id }}</span></td>
+                            <td>{{ user.surname }} {{ user.name }}</td>
+                            <td><small>{{ user.position }}</small></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header bg-warning">
+                <h5 class="mb-0"><i class="bi bi-lightbulb"></i> Советы</h5>
+            </div>
+            <div class="card-body">
+                <ul class="small">
+                    <li>Назначайте реалистичные сроки выполнения</li>
+                    <li>Выбирайте тимлида с соответствующим опытом</li>
+                    <li>Добавляйте всех необходимых участников в команду</li>
+                    <li>Регулярно обновляйте статус работы</li>
+                    <li>Используйте подробные описания для четкого понимания задачи</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.getElementById('addJobForm').addEventListener('submit', function(e) {
+        const workSize = document.getElementById('work_size').value;
+        const teamLeader = document.getElementById('team_leader').value;
+        
+        if (!teamLeader) {
+            e.preventDefault();
+            alert('Пожалуйста, выберите тимлида!');
+            return false;
+        }
+        
+        if (workSize < 1 || workSize > 500) {
+            e.preventDefault();
+            alert('Объем работы должен быть от 1 до 500 часов!');
+            return false;
+        }
+        
+        return true;
+    });
+
+    // Автодополнение для участников
+    document.getElementById('collaborators').addEventListener('input', function(e) {
+        const value = e.target.value;
+        const lastChar = value[value.length - 1];
+        
+        if (lastChar === ',') {
+            // Можно добавить логику проверки ID
+            const ids = value.split(',').map(id => id.trim()).filter(id => id);
+            const lastId = ids[ids.length - 2]; // Предыдущий ID перед запятой
+            
+            // Проверка существования ID
+            const userExists = Array.from(document.querySelectorAll('table tbody tr td:first-child .badge'))
+                .some(badge => badge.textContent === lastId);
+            
+            if (lastId && !userExists) {
+                alert(`Пользователь с ID ${lastId} не найден!`);
+            }
+        }
+    });
+</script>
+{% endblock %}
